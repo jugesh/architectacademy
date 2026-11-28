@@ -42,6 +42,9 @@ test('V5 print edition retains the reading path and moves answers to keys', asyn
   await expect(page.locator('#chapter-start .answer-key')).toBeHidden();
   await expect(page.locator('#start--sessions a[href="#workbook--url-starter"]')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('html')).toHaveCSS('print-color-adjust', 'exact');
+  await expect(page.locator('.book-contents')).toHaveCSS('background-color', 'rgb(237, 245, 241)');
+  await expect(page.locator('.book-contents a').first()).toHaveCSS('color', 'rgb(23, 76, 117)');
   await expect(page.locator('#start--sessions')).toBeVisible();
   await expect(page.locator('#chapter-start .screen-answer').first()).toBeHidden();
   await expect(page.locator('#start--answer-1')).toBeVisible();
@@ -57,6 +60,7 @@ test('V5 print edition retains the reading path and moves answers to keys', asyn
   await page.goto('/v5/workbook.html');
   await expect(page.locator('#mock-files .screen-followup')).toBeHidden();
   await expect(page.locator('#mock-files .answer-ref')).toBeVisible();
+  await expect(page.locator('#java-lld .study-figure')).toHaveCSS('background-color', 'rgb(237, 245, 241)');
   await page.pdf({ path: 'test-results/v5-workbook.pdf', preferCSSPageSize: true });
 });
 

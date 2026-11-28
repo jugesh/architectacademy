@@ -140,13 +140,19 @@ tbody th { font-weight: 680; background: transparent; }
   @bottom-right { content: counter(page); font: 9pt system-ui; color: #333; }
 }
 @media print {
-  body { font: 10.5pt/1.46 system-ui, sans-serif; color: #000; background: #fff; }
+  :root {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    --print-link: #174c75;
+    --print-border: #8ca99b;
+  }
+  body { font: 10.5pt/1.46 system-ui, sans-serif; color: #172522; background: #fff; }
   .site-header, .site-footer, .screen-only, .skip, .screen-answer, .screen-followup, .related-reading, .tabs { display: none !important; }
   .print-only { display: block !important; }
   .main, .chapter { width: auto; max-width: none; margin: 0; padding: 0; }
   .chapter-title h1, .hero h1 { font-size: 26pt; }
   .chapter-title .lead { font-size: 11pt; color: #222; max-width: none; }
-  .chapter-map, .book-contents { background: #fff; border: 1px solid #aaa; padding: .5rem .75rem; }
+  .chapter-map, .book-contents { background: var(--soft); border: 1px solid var(--print-border); padding: .5rem .75rem; }
   .book-contents { margin: 1rem 0 0; }
   .book-contents ol, .chapter-map ul { columns: 2; }
   .hero { display: block; }
@@ -154,21 +160,23 @@ tbody th { font-weight: 680; background: transparent; }
   .home-paths, .library-groups { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .chapter-section { margin-top: 1.05rem; }
   .chapter-section > h2, .book-chapter .chapter-section > h3 { font-size: 15pt; padding-top: .55rem; }
+  h1, h2, .book-chapter .chapter-section > h3 { color: var(--green); }
   h1, h2, h3, h4, .study-figure figcaption, .sheet dt { break-after: avoid; }
   p, li { orphans: 2; widows: 2; }
   .book-chapter { break-before: page; border: 0; }
   .book-chapter .chapter-title h2 { font-size: 23pt; }
-  .study-figure, .diagram, .challenge, .writing-lines, .diagnostic-card { break-inside: avoid; border-color: #aaa; background: #fff; }
+  .study-figure, .diagram, .challenge, .writing-lines, .diagnostic-card { break-inside: avoid; }
+  .study-figure, .diagram { background: #edf5f1; border-color: var(--print-border); }
   .study-figure { padding: .55rem; margin: .75rem 0; }
-  .study-figure figcaption, .lane > strong, .study-figure p { color: black; }
   .lane { display: grid; grid-template-columns: 32mm minmax(0,1fr); margin: .28rem 0; }
   .lane ol { flex-direction: row; }
-  .lane li { border-color: #777; font-size: 9pt; }
-  .lane li + li::before { top: calc(50% - 2.5px); left: -.58rem; border-left: 4px solid #333; border-top: 2.5px solid transparent; border-bottom: 2.5px solid transparent; }
+  .lane li { border-color: var(--print-border); font-size: 9pt; }
+  .lane li + li::before { top: calc(50% - 2.5px); left: -.58rem; border-left: 4px solid var(--green); border-top: 2.5px solid transparent; border-bottom: 2.5px solid transparent; }
   .flow { flex-direction: row; }
   .arrow { transform: none; }
   .passes, .sheet-layout { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .passes > div, .sheet-layout > div { border-color: #aaa; }
+  .passes > div, .sheet-layout > div { border-color: var(--print-border); }
+  .sheet-example { background: var(--soft); }
   .sheet + .sheet { break-before: page; }
   .sheet-layout { break-inside: avoid; }
   .sheet-layout dd { color: #222; }
@@ -177,7 +185,7 @@ tbody th { font-weight: 680; background: transparent; }
   .answer-key { break-before: page; margin: 0; }
   .answer-key h2 { margin: 0 0 .6rem; }
   .answer-key h3 { font-size: 11pt; margin: .65rem 0 .2rem; }
-  .answer-ref { font-size: 9pt; color: #222; margin: .15rem 0 .28rem; }
+  .answer-ref { font-size: 9pt; margin: .15rem 0 .28rem; }
   .legacy-question { margin-bottom: .55rem; }
   .legacy-question p { margin-bottom: 0; }
   .table-wrap { overflow: visible; }
@@ -185,7 +193,7 @@ tbody th { font-weight: 680; background: transparent; }
   th, td { min-width: 0; overflow-wrap: anywhere; padding: .32rem .4rem; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; }
-  pre { font-size: 8.5pt; line-height: 1.42; }
+  pre { background: #edf3f8; color: #193b53; font-size: 8.5pt; line-height: 1.42; }
   .has-tabs .tab-panel, .tab-panel { display: block !important; }
-  a { color: #000; text-decoration: underline; }
+  a { color: var(--print-link); text-decoration: underline; }
 }
