@@ -69,14 +69,18 @@ async function exportBook() {
           const link = label.parentElement;
           const isIndex = link.classList.contains('topic-location');
           label.textContent = (isIndex ? '' : 'p. ') + numbers[label.dataset.pageTarget];
-          if (isIndex) link.hidden = false;
         }
         for (const entry of document.querySelectorAll('.topic-locations')) {
-          const seen = new Set();
-          for (const link of entry.querySelectorAll('.topic-location')) {
-            const number = link.querySelector('.page-reference').textContent;
-            link.hidden = seen.has(number);
-            seen.add(number);
+          const links = [...entry.querySelectorAll('.topic-location')]
+            .map(link => ({ link, number: Number(link.querySelector('.page-reference').textContent) }))
+            .sort((first, second) => first.number - second.number);
+          entry.replaceChildren();
+          let previous;
+          for (const { link, number } of links) {
+            link.hidden = number === previous;
+            if (!link.hidden && previous !== undefined) entry.append(', ');
+            entry.append(link);
+            previous = number;
           }
         }
         return [...new Set(Array.from(document.querySelectorAll('[data-page-target]'))
