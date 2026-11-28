@@ -201,10 +201,10 @@ tbody th { font-weight: 680; background: transparent; }
   .paged-book .page-reference { display: inline-block; min-width: 2.6em; margin-inline-start: .2em; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .paged-book .book-contents ol { column-gap: 1.15rem; }
   .paged-book .topic-section-label { display: none; }
-  .paged-book .topic-locations, .paged-book .topic-location { display: inline; }
+  .paged-book .topic-locations { display: inline; margin-inline-start: .5em; }
+  .paged-book .topic-location { display: inline; }
   .paged-book .topic-location[hidden] { display: none; }
-  .paged-book .topic-location + .topic-location::before { content: ", "; }
-  .paged-book .topic-location .page-reference { min-width: 2em; }
+  .paged-book .topic-location .page-reference { min-width: 0; margin-inline-start: 0; }
   .legacy-question { margin-bottom: .55rem; }
   .legacy-question p { margin-bottom: 0; }
   .table-wrap { overflow: visible; }
