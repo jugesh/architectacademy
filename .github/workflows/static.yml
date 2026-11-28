@@ -28,7 +28,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     steps:
