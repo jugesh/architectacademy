@@ -323,7 +323,7 @@ for(const url of ['/index.html','/v4/lessons.html','/v4/index.html','/v4/bdd.htm
  await page.keyboard.press('Escape');await expect(panel).toBeHidden();await expect(toggle).toBeFocused();
  await toggle.click();await page.mouse.click(5,5);await expect(panel).toBeHidden();
  await toggle.click();await page.setViewportSize({width:1000,height:800});await expect(toggle).toBeHidden();await expect(panel).toBeHidden();
- await expect(toggle).toHaveAttribute('aria-expanded','false');
+ await expect(page.locator('.mobile-menu-toggle')).toHaveAttribute('aria-expanded','false');
  await expect(page.locator('.top>nav')).toBeVisible();
  await page.setViewportSize({width:320,height:700});await toggle.click();
  const target=panel.locator('nav[aria-label="Mobile page navigation"] a').first();const href=await target.getAttribute('href');
