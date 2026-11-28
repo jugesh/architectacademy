@@ -13,6 +13,7 @@ import {deepenProjectionsAndPractice} from './projections-design-explanations.mj
 import {guideMessaging} from './messaging-guide.mjs';
 import {testingLessons} from './testing-lessons.mjs';
 import {addCoreDepth} from './depth/index.mjs';
+import {expandFromSystemDesignReference} from './system-design-reference-expansion.mjs';
 import {closeContentGaps,relatedReading} from './content-audit.mjs';
 import {practiceGuides} from './architecture-practice.mjs';
 import {deepenDecisionCases} from './decision-case-depth.mjs';
@@ -29,6 +30,7 @@ deepenOperations(lessons);
 deepenProjectionsAndPractice(lessons);
 closeContentGaps(lessons);
 addCoreDepth(lessons);
+expandFromSystemDesignReference(lessons);
 guideMessaging(lessons);
 lessons.push(...testingLessons);
 const allPages=[...lessons,...practiceGuides];
