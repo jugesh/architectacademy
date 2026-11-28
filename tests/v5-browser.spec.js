@@ -38,7 +38,11 @@ test('V5 preserves implementation tabs and supports diagram reading on mobile', 
 
 test('V5 print edition retains the reading path and moves answers to keys', async ({ page }) => {
   await page.goto('/v5/book.html');
-  await expect(page.locator('.book-contents a')).toHaveCount(30);
+  await expect(page.locator('.book-contents ol a')).toHaveCount(30);
+  await expect(page.getByRole('link', { name: 'Download the A4 PDF' })).toHaveAttribute('href', 'architect-academy-v5.pdf');
+  await expect(page.locator('.book-contents a[href="#topic-index"]')).toBeVisible();
+  await expect(page.locator('#topic-index li', { hasText: 'Idempotency' }).first()
+    .locator('a[href="#index--reliability"]')).toBeVisible();
   await expect(page.locator('#chapter-start .answer-key')).toBeHidden();
   await expect(page.locator('#start--sessions a[href="#workbook--url-starter"]')).toBeVisible();
   await page.emulateMedia({ media: 'print' });

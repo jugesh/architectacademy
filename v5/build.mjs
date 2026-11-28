@@ -5,6 +5,7 @@ import { lessons, groups, sessions, diagnostic, enhancements } from './content/l
 import { practice } from './content/architecture.mjs';
 import { starter, capacity, rubric, mocks, incident, design } from './content/workbook.mjs';
 import { sheets } from './content/cheatsheets.mjs';
+import { topicIndex } from './content/topic-index.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const check = process.argv.includes('--check');
@@ -203,6 +204,7 @@ if (masterOrder.length !== chapters.size || new Set(masterOrder).size !== chapte
 }
 
 const bookTargets = new Map(masterOrder.map(slug => [hrefTo(slug), slug]));
+const downloadableBook = 'architect-academy-v5.pdf';
 function toBook(html, slug) {
   const localIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id]) => id));
   return rewriteHtmlLinks(html.replace(/\bid="([^"]+)"/g, (_, id) => `id="${slug}--${id}"`).replace(/\bdata-tab="([^"]+)"/g, (_,id) => `data-tab="${slug}--${id}"`), (target, attribute) => {
@@ -265,8 +267,22 @@ for (const sheet of sheets) {
   createPage(`sheet-${sheet.id}.html`,sheet.title,'A printable architecture cheat sheet with an example and a blank worksheet.',chapterBody(cheat,false,sheet.id));
 }
 
-const contents = `<section class="book-contents"><h2>Contents</h2><p>For shorter study sessions, begin with the first chapter’s six-session reading path. Cross-references name the section to find on paper. In a saved PDF, links inside this edition lead to the referenced chapter or section.</p><ol>${masterOrder.map(slug => `<li><a href="#chapter-${slug}">${escape(titles.get(slug))}</a></li>`).join('')}</ol></section>`;
-createPage('book.html','Print edition','One continuous print edition with a reading order, chapter cross-references, diagrams and chapter-end answer keys.',`<header class="chapter-title book-cover"><p class="eyebrow">Architect Academy · Fifth edition</p><h1>System design and technical architecture</h1><p class="lead">Study notes, design exercises and architecture practice</p><p class="screen-only">Print the full edition from this page or print a single chapter or worksheet from its own page. The recommended paper size is A4.</p></header>${contents}${masterOrder.map(slug => chapterBody(chapters.get(slug),true)).join('')}`);
+const topicGroups = new Map();
+for (const [term, targets] of [...topicIndex].sort(([a],[b]) => a.localeCompare(b, 'en'))) {
+  const letter = term[0].toUpperCase();
+  if (!topicGroups.has(letter)) topicGroups.set(letter, []);
+  const links = targets.map(target => {
+    const [slug, anchor] = target.split('#');
+    const section = chapters.get(slug)?.sections.find(s => s.id === anchor);
+    if (!section) throw Error('Missing topic index target ' + target);
+    return `<a class="topic-location" href="#${slug}--${anchor}"><span class="topic-section-label">${escape(titles.get(slug))} · ${escape(section.title)}</span></a>`;
+  });
+  topicGroups.get(letter).push(`<li><strong>${escape(term)}</strong><span class="topic-locations">${links.join('')}</span></li>`);
+}
+
+const contents = `<section id="book-contents" class="book-contents"><h2>Contents</h2><p>Start with the six-session reading path or look up a concept in the topic index.</p><ol>${masterOrder.map(slug => `<li><a href="#chapter-${slug}">${escape(titles.get(slug))}</a></li>`).join('')}</ol><p class="index-entry"><a href="#topic-index">Alphabetical topic index</a></p></section>`;
+const index = `<section id="topic-index" class="topic-index"><h2>Alphabetical topic index</h2><p>Each entry leads to the sections that explain or apply the topic.</p><div class="topic-columns">${[...topicGroups].map(([letter,entries]) => `<section class="topic-group"><h3>${letter}</h3><ul>${entries.join('')}</ul></section>`).join('')}</div><p class="screen-only"><a href="#book-contents">Back to contents</a></p></section>`;
+createPage('book.html','Print edition','One continuous print edition with a reading order, chapter cross-references, diagrams, answer keys and an alphabetical topic index.',`<header class="chapter-title book-cover"><p class="eyebrow">Architect Academy · Fifth edition</p><h1>System design and technical architecture</h1><p class="lead">Study notes, design exercises and architecture practice</p><div class="book-download screen-only"><a class="button" href="${downloadableBook}" download>Download the A4 PDF</a><p>Includes chapter bookmarks, page numbers and a topic index.</p></div></header>${contents}${masterOrder.map(slug => chapterBody(chapters.get(slug),true)).join('')}${index}`);
 
 const oldCssFile = readFileSync(join(root,'..','v4','index.html'),'utf8').replace(/\r\n/g,'\n');
 const originalCss = oldCssFile.match(/<style>([\s\S]*?)<\/style>/)?.[1].split('.lesson-breadcrumb{')[0];
@@ -294,6 +310,7 @@ function validate() {
       if (/^(?:[a-z]+:|\/)/i.test(url)) continue;
       const [path,anchor] = url.split('#');
       const key = path || file;
+      if (file === 'book.html' && url === downloadableBook) continue; // The Pages workflow builds this file.
       if (!existsSync(join(root,key)) && !outputs.has(key)) broken.push(`${file} → ${url}${anchor ? ' (file)' : ''}`);
       else if (anchor && ids.has(key) && !ids.get(key).has(anchor)) broken.push(`${file} → ${url} (fragment)`);
     }
