@@ -21,10 +21,13 @@ test('V5 discovery, diagnostic and searchable lesson links', async ({ page }) =>
 
 test('V5 preserves implementation tabs and supports diagram reading on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const slug of ['', 'api-design.html#implementation', 'architecture-practice.html#modernization', 'workbook.html#leader-majority']) {
+  for (const [slug, section] of [
+    ['', '.hero'], ['api-design.html#implementation', '#reading-notes'],
+    ['architecture-practice.html#modernization', '#modernization'], ['workbook.html#leader-majority', '#leader-majority'],
+  ]) {
     await page.goto('/v5/' + slug);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('.study-figure').first()).toBeVisible();
+    await expect(page.locator(section).locator('.study-figure')).toBeVisible();
   }
   await page.goto('/v5/api-design.html#implementation');
   await expect(page.locator('#spring')).toBeVisible();
@@ -57,16 +60,16 @@ test('V5 print edition retains the reading path and moves answers to keys', asyn
   await page.pdf({ path: 'test-results/v5-workbook.pdf', preferCSSPageSize: true });
 });
 
-test('V5 chapter reading and answer disclosure work without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-  try {
-    const page = await context.newPage();
-    await page.goto('/v5/workbook.html#java-lld');
+test.describe('V5 without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('chapters and answer disclosures remain readable', async ({ page }) => {
+    await page.goto('/v5/workbook.html');
     await expect(page.locator('#java-lld .study-figure')).toBeVisible();
     const answer = page.locator('#java-lld .screen-answer');
-    await answer.locator('summary').click();
+    await answer.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(answer).toHaveAttribute('open', '');
     await expect(answer.locator('div')).toContainText('conditional write');
-  } finally {
-    await context.close();
-  }
+  });
 });
