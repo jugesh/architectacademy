@@ -21,4 +21,6 @@ Edit `v5/content/`, `v5/build.mjs`, `v5/edition.css`, or `v5/study.js`. Edit the
 
 ## Print
 
-Open `book.html` for the full edition, or the required chapter or standalone worksheet. Choose Print / PDF and A4 paper. The print rules keep the reading path visible and move practice answers to the chapter’s answer key. Standalone worksheets give you a worked example and writing space on the same sheet.
+Use [Download the A4 PDF](https://jugesh.github.io/architectacademy/v5/architect-academy-v5.pdf) for the complete book with numbered contents, cross-references, bookmarks and an alphabetical topic index. Open a chapter or standalone worksheet and choose Print / PDF for an individual export. The browser print view keeps the reading path visible and moves practice answers to the chapter's answer key.
+
+GitHub Pages builds the downloadable PDF from the checked-in V5 pages on each deployment. For a local export, install `@playwright/test@1.58.2`, its Chromium browser, and `pypdf==7.2.0`. Run `node v5/build.mjs` followed by `node scripts/export-v5-book.cjs`. The exporter verifies page references against the final pagination before it writes `v5/architect-academy-v5.pdf`. Update `v5/content/topic-index.mjs` for changes to the topic index.

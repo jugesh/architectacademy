@@ -1,0 +1,28 @@
+name: Build the V5 PDF
+description: Export and verify the numbered Architect Academy print edition
+inputs:
+  output:
+    description: Output PDF path
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Install print dependencies
+      shell: bash
+      run: |
+        npm install --prefix "$RUNNER_TEMP/v5-pdf" --no-save @playwright/test@1.58.2
+        node "$RUNNER_TEMP/v5-pdf/node_modules/@playwright/test/cli.js" install --with-deps chromium
+        python3 -m venv "$RUNNER_TEMP/v5-pdf-python"
+        "$RUNNER_TEMP/v5-pdf-python/bin/python" -m pip install 'pypdf==7.2.0'
+    - name: Export and verify the book
+      shell: bash
+      env:
+        V5_PDF_OUTPUT: ${{ inputs.output }}
+      run: |
+        node v5/build.mjs --check
+        export NODE_PATH="$RUNNER_TEMP/v5-pdf/node_modules"
+        export V5_PDF_PYTHON="$RUNNER_TEMP/v5-pdf-python/bin/python"
+        node scripts/export-v5-book.cjs "$V5_PDF_OUTPUT"
